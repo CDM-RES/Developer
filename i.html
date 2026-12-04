@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>CareLux | Patient Booking</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --navy: #101d32;
+      --navy2: #1b2d49;
+      --gold: #c8a96b;
+      --cream: #f7f5f0;
+      --white: #fff;
+      --muted: #788397;
+      --green: #16866b;
+      --red: #c64d55;
+      --shadow: 0 15px 45px #17263b12;
+      --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font);
+      background: var(--cream);
+      color: var(--navy);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    img, svg, video { max-width: 100%; display: block; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    a { text-decoration: none; color: inherit; }
+    .hidden { display: none !important; }
+    .container { width: min(1160px, 92%); margin-inline: auto; padding-inline: clamp(0.5rem, 2vw, 1rem); }
+    .section { padding: clamp(2.5rem, 8vw, 5rem) 0; }
+    .section-head { text-align: center; margin-bottom: clamp(1.8rem, 5vw, 2.8rem); padding-inline: 0.5rem; }
+    .section-head .eyebrow { margin-bottom: 0.6rem; }
+    .section-head h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-family: Georgia, 'Times New Roman', serif; line-height: 1.2; }
+    .section-head p { color: var(--muted); margin-top: 0.75rem; max-width: 40rem; margin-inline: auto; font-size: clamp(0.95rem, 2vw, 1.05rem); }
+    .eyebrow { color: var(--gold); letter-spacing: 3px; text-transform: uppercase; font-size: clamp(0.65rem, 1.8vw, 0.75rem); font-weight: 800; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      border: 0; border-radius: 9px; padding: clamp(0.7rem, 2vw, 0.9rem) clamp(1rem, 2.5vw, 1.4rem);
+      background: var(--navy); color: #fff; font-weight: 700; font-size: clamp(0.8rem, 1.8vw, 1rem);
+      transition: transform 0.15s ease, background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); white-space: nowrap; text-align: center;
+    }
+    .btn:hover { transform: translateY(-2px); background: var(--navy2); }
+    .btn.gold { background: var(--gold); color: #18243a; box-shadow: 0 6px 16px rgba(200, 169, 107, 0.3); }
+    .btn.light { background: #fff; color: var(--navy); border: 1px solid #e5e8ee; box-shadow: none; }
+    .btn.red { background: var(--red); }
+    .btn.green { background: var(--green); }
+    .topbar {
+      background: var(--navy); color: #fff; padding: 0.6rem 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 0.75rem; flex-wrap: wrap; font-size: clamp(0.65rem, 1.6vw, 0.78rem);
+    }
+    header {
+      background: #fff; padding: 0.9rem 5%; display: flex; align-items: center;
+      justify-content: space-between; gap: 1.25rem; position: sticky; top: 0;
+      z-index: 50; box-shadow: 0 4px 20px #00000008; flex-wrap: wrap;
+    }
+    .logo { font-size: clamp(1.25rem, 3vw, 1.5rem); font-weight: 800; letter-spacing: 1px; line-height: 1; white-space: nowrap; }
+    .logo span { color: var(--gold); }
+    nav { display: flex; gap: clamp(0.75rem, 2vw, 1.5rem); align-items: center; flex-wrap: wrap; }
+    nav a { font-size: clamp(0.78rem, 1.8vw, 0.85rem); font-weight: 650; color: #536078; transition: color 0.2s; white-space: nowrap; }
+    nav a:hover { color: var(--gold); }
+    .hero {
+      background: linear-gradient(110deg, #101d32f5, #172d48e8),
+        url('https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=1800&q=85') center/cover no-repeat;
+      color: #fff; padding: clamp(3.5rem, 12vw, 6rem) 0;
+    }
+    .hero-content { max-width: 650px; }
+    .hero h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2rem, 7vw, 3.8rem); line-height: 1.1; margin-bottom: 1rem; }
+    .hero p { color: #d7deea; line-height: 1.8; max-width: 550px; margin-bottom: 1.5rem; font-size: clamp(0.9rem, 2vw, 1.05rem); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: clamp(1rem, 3vw, 1.5rem); }
+    .card { background: #fff; padding: clamp(1.2rem, 4vw, 1.75rem); border-radius: 14px; box-shadow: var(--shadow); border: 1px solid #ebe9e2; transition: transform 0.2s, box-shadow 0.2s; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 20px 50px #17263b18; }
+    .card .symbol { font-size: clamp(1.6rem, 4vw, 1.9rem); margin-bottom: 0.9rem; line-height: 1; }
+    .card h3 { margin-bottom: 0.6rem; font-size: clamp(1.05rem, 2.5vw, 1.2rem); }
+    .card p { color: var(--muted); font-size: clamp(0.82rem, 1.9vw, 0.9rem); line-height: 1.7; }
+    .form-wrap { max-width: 850px; margin-inline: auto; background: #fff; padding: clamp(1.25rem, 5vw, 2.5rem); border-radius: 14px; box-shadow: var(--shadow); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.8rem, 2.5vw, 1.15rem); }
+    .field { display: flex; flex-direction: column; gap: 0.45rem; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: clamp(0.7rem, 1.8vw, 0.78rem); font-weight: 750; color: #45536a; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: clamp(0.75rem, 2.2vw, 0.9rem); border: 1px solid #e1e5eb;
+      border-radius: 9px; background: #fbfcfd; outline: none; color: var(--navy);
+      font-size: clamp(0.85rem, 2vw, 0.95rem); transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px #c8a96b20; }
+    .field textarea { min-height: 100px; resize: vertical; }
+    .note { font-size: clamp(0.7rem, 1.8vw, 0.78rem); color: var(--muted); line-height: 1.6; margin: 1rem 0 0.5rem; }
+    .form-actions { margin-top: 1.4rem; }
+    .success { min-height: 75vh; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1rem; }
+    .success-card { background: #fff; padding: clamp(1.8rem, 6vw, 2.8rem); border-radius: 20px; max-width: 570px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+    .success-icon { width: clamp(60px, 15vw, 75px); height: clamp(60px, 15vw, 75px); border-radius: 50%; background: #e4f5ef; color: var(--green); display: grid; place-items: center; font-size: clamp(1.8rem, 5vw, 2.4rem); margin: 0 auto 1.25rem; }
+    .success-card h1 { font-size: clamp(1.6rem, 4.5vw, 2.2rem); font-family: Georgia, 'Times New Roman', serif; margin-bottom: 0.75rem; }
+    .success-card p { color: var(--muted); line-height: 1.7; margin: 0.75rem 0; font-size: clamp(0.85rem, 2vw, 0.95rem); }
+    .reference { background: #f6f3eb; padding: 0.9rem; border-radius: 10px; margin: 1.25rem 0; font-weight: 800; letter-spacing: 1px; word-break: break-all; font-size: clamp(0.85rem, 2vw, 1rem); }
+    footer { background: var(--navy); color: #fff; padding: clamp(1.8rem, 5vw, 2.5rem) 5%; text-align: center; }
+    footer p { color: #b9c3d2; font-size: clamp(0.75rem, 1.8vw, 0.85rem); margin-top: 0.6rem; }
+    @media (max-width: 850px) {
+      header { flex-direction: column; align-items: flex-start; padding-block: 0.9rem; }
+      nav { width: 100%; justify-content: flex-start; gap: 0.6rem 1rem; }
+      nav .btn { padding: 0.6rem 1rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .success-card { padding: 1.8rem 1.2rem; }
+    }
+    @media (max-width: 540px) {
+      .topbar { flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 0.7rem 5%; }
+      .hero { padding: 3.2rem 0; }
+      .hero h1 { font-size: 2rem; }
+      .btn { width: 100%; justify-content: center; padding: 0.8rem 1rem; }
+      nav { gap: 0.5rem 0.8rem; }
+      nav a { font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PATIENT WEBSITE -->
+  <div id="patientSite">
+    <div class="topbar">
+      <span>✦ Premium Healthcare Experience</span>
+      <span>Appointments: +92 300 1234567</span>
+    </div>
+    <header>
+      <a class="logo" href="#home">CARE<span>LUX</span></a>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="#services">Services</a>
+        <a href="#doctors">Our Care</a>
+        <a href="#booking">Book Appointment</a>
+        <button class="btn" onclick="showDoctorLogin()">Doctor Login</button>
+      </nav>
+    </header>
+
+    <main id="patientMain">
+      <section class="hero" id="home">
+        <div class="container hero-content">
+          <div class="eyebrow">Care beyond expectations</div>
+          <h1>Exceptional Care.<br>Personal Attention.</h1>
+          <p>Experience thoughtful, modern healthcare with a team dedicated to your wellbeing. Book your appointment with ease.</p>
+          <a class="btn gold" href="#booking">Book an Appointment →</a>
+        </div>
+      </section>
+
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Our services</div>
+            <h2>Healthcare, thoughtfully delivered</h2>
+            <p>Professional care designed around your needs.</p>
+          </div>
+          <div class="cards">
+            <article class="card"><div class="symbol">🩺</div><h3>General Consultation</h3><p>Professional medical consultations and personal care.</p></article>
+            <article class="card"><div class="symbol">❤️</div><h3>Heart & Wellness</h3><p>Guidance and care to support your long-term health.</p></article>
+            <article class="card"><div class="symbol">🌿</div><h3>Preventive Care</h3><p>Health checkups and advice for a healthier life.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="doctors" style="background:#eeece5">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Your health partners</div>
+            <h2>Dedicated medical care</h2>
+            <p>Choose a doctor when making your appointment.</p>
+          </div>
+          <div class="cards">
+            <article class="card"><div class="symbol">👨‍⚕️</div><h3>General Physician</h3><p>General health consultation and primary care.</p></article>
+            <article class="card"><div class="symbol">👩‍⚕️</div><h3>Family Doctor</h3><p>Personalized family healthcare and advice.</p></article>
+            <article class="card"><div class="symbol">🧑‍⚕️</div><h3>Medical Specialist</h3><p>Appointments for specialist consultation.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="booking">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Easy online booking</div>
+            <h2>Book your appointment</h2>
+            <p>Enter your details carefully. Your confirmation will be sent to your email.</p>
+          </div>
+          <div class="form-wrap">
+            <form id="bookingForm">
+              <div class="form-grid">
+                <div class="field"><label>Patient full name *</label><input name="name" required placeholder="Your full name"></div>
+                <div class="field"><label>Phone number *</label><input name="phone" required type="tel" placeholder="+92 3XX XXXXXXX"></div>
+                <div class="field"><label>Email address *</label><input name="email" required type="email" placeholder="you@example.com"></div>
+                <div class="field"><label>Age *</label><input name="age" required type="number" min="1" max="120" placeholder="Your age"></div>
+                <div class="field"><label>Gender *</label><select name="gender" required><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+                <div class="field"><label>Select doctor *</label><select name="doctor" required><option value="">Choose doctor</option><option>General Physician</option><option>Family Doctor</option><option>Medical Specialist</option></select></div>
+                <div class="field"><label>Appointment date *</label><input name="date" id="appointmentDate" required type="date"></div>
+                <div class="field"><label>Preferred time *</label><select name="time" required><option value="">Choose time</option><option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option><option>05:00 PM</option></select></div>
+                <div class="field full"><label>Address</label><input name="address" placeholder="Your city / address"></div>
+                <div class="field full"><label>Reason for appointment / symptoms *</label><textarea name="symptoms" required placeholder="Briefly describe your concern"></textarea></div>
+              </div>
+              <p class="note">By submitting, you confirm that the information provided is accurate. Please do not enter emergency or highly sensitive information.</p>
+              <div class="form-actions"><button class="btn gold" id="bookButton" type="submit" style="width:100%;">Confirm Appointment →</button></div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section id="successPage" class="success hidden">
+      <div class="success-card">
+        <div class="success-icon">✓</div>
+        <h1>Appointment Submitted!</h1>
+        <p>Your appointment request has been saved. Please keep your booking reference for future communication.</p>
+        <div class="reference" id="bookingReference">CL-000000</div>
+        <p id="successEmailText">Your booking details are displayed above.</p>
+        <button class="btn" onclick="backToHome()" style="margin-top:1rem;width:100%;">Back to Home</button>
+      </div>
+    </section>
+
+    <footer>
+      <div class="logo">CARE<span>LUX</span></div>
+      <p>Thoughtful care. Trusted professionals. A healthier tomorrow.</p>
+      <p>© 2026 CareLux Medical Centre · Agency: <strong>SK</strong></p>
+    </footer>
+  </div>
+
+  <!-- DOCTOR PORTAL -->
+  <div id="doctorPortal" class="hidden" style="min-height:100vh;background:var(--cream);">
+    <div class="portal-head" style="background:var(--navy);color:#fff;padding:clamp(1rem,3vw,1.5rem) 5%;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <div>
+        <div class="logo">CARE<span>LUX</span> <small style="color:#c7d0df;font-weight:400;font-size:clamp(0.65rem,1.7vw,0.8rem);">DOCTOR PORTAL</small></div>
+        <small style="color:#c7d0df;">Private appointment management · Agency SK</small>
+      </div>
+      <button class="btn light" onclick="backToPatient()">← Patient Website</button>
+    </div>
+
+    <section id="doctorLogin" class="login-area" style="min-height:75vh;display:grid;place-items:center;padding:clamp(1.5rem,5vw,2.5rem) 1rem;">
+      <div class="login-card" style="background:#fff;padding:clamp(1.5rem,5vw,2.4rem);border-radius:14px;box-shadow:var(--shadow);width:min(430px,100%);">
+        <div class="eyebrow">Secure portal</div>
+        <h1 style="font-size:clamp(1.6rem,4.5vw,2rem);font-family:Georgia,serif;margin-bottom:0.6rem;">Doctor Login</h1>
+        <p style="color:var(--muted);font-size:clamp(0.8rem,1.8vw,0.85rem);line-height:1.6;margin-bottom:1.4rem;">Sign in to access your appointment dashboard.</p>
+        <form id="loginForm">
+          <div class="field"><label>Doctor access code</label><input id="doctorCode" type="password" required placeholder="Enter access code"></div>
+          <p class="note">Demo access code: 54321</p>
+          <button class="btn gold" style="width:100%" type="submit">Login to Dashboard →</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="doctorDashboard" class="hidden">
+      <div class="dashboard" style="width:min(1300px,94%);margin:1.8rem auto;padding-inline:0.25rem;">
+        <div class="panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem;">
+          <div>
+            <div class="eyebrow">Management overview</div>
+            <h1 style="font:clamp(1.6rem,4vw,2.2rem) Georgia,serif">Doctor Dashboard</h1>
+            <p style="color:var(--muted);margin-top:0.5rem;font-size:clamp(0.85rem,2vw,0.95rem);">Manage patient appointment requests.</p>
+          </div>
+          <button class="btn red" onclick="logoutDoctor()">Logout</button>
+        </div>
+
+        <div class="stats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(0.75rem,2.5vw,1rem);margin:1.4rem 0;">
+          <div class="stat" style="background:#fff;padding:clamp(1rem,3vw,1.4rem);border-radius:13px;box-shadow:var(--shadow);">
+            <small style="color:var(--muted);font-size:clamp(0.7rem,1.8vw,0.8rem);">Total Appointments</small><h2 id="totalCount" style="font-size:clamp(1.5rem,4vw,1.8rem);margin-top:0.5rem;">0</h2>
+          </div>
+          <div class="stat" style="background:#fff;padding:clamp(1rem,3vw,1.4rem);border-radius:13px;box-shadow:var(--shadow);">
+            <small style="color:var(--muted);font-size:clamp(0.7rem,1.8vw,0.8rem);">Pending Requests</small><h2 id="pendingCount" style="font-size:clamp(1.5rem,4vw,1.8rem);margin-top:0.5rem;">0</h2>
+          </div>
+          <div class="stat" style="background:#fff;padding:clamp(1rem,3vw,1.4rem);border-radius:13px;box-shadow:var(--shadow);">
+            <small style="color:var(--muted);font-size:clamp(0.7rem,1.8vw,0.8rem);">Confirmed</small><h2 id="confirmedCount" style="font-size:clamp(1.5rem,4vw,1.8rem);margin-top:0.5rem;">0</h2>
+          </div>
+          <div class="stat" style="background:#fff;padding:clamp(1rem,3vw,1.4rem);border-radius:13px;box-shadow:var(--shadow);">
+            <small style="color:var(--muted);font-size:clamp(0.7rem,1.8vw,0.8rem);">Completed</small><h2 id="completedCount" style="font-size:clamp(1.5rem,4vw,1.8rem);margin-top:0.5rem;">0</h2>
+          </div>
+        </div>
+
+        <div class="panel" style="background:#fff;border-radius:14px;padding:clamp(1rem,3vw,1.4rem);box-shadow:var(--shadow);margin:1.2rem 0;">
+          <div class="panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem;">
+            <div><h2>Patient Appointments</h2><p class="note">View, search, update and export booking records.</p></div>
+            <div class="tools" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+              <input id="searchAppointments" placeholder="Search patient..." oninput="renderAppointments()" style="padding:0.65rem 0.8rem;border:1px solid #e1e5eb;border-radius:8px;background:#fff;font-size:clamp(0.75rem,1.9vw,0.85rem);min-width:140px;flex:1 1 auto;">
+              <select id="statusFilter" onchange="renderAppointments()" style="padding:0.65rem 0.8rem;border:1px solid #e1e5eb;border-radius:8px;background:#fff;font-size:clamp(0.75rem,1.9vw,0.85rem);min-width:140px;flex:1 1 auto;">
+                <option value="All">All statuses</option><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Rejected</option>
+              </select>
+              <button class="btn gold" onclick="exportCSV()">↓ Export CSV</button>
+              <button class="btn light" onclick="window.print()">Print</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;">
+            <table style="border-collapse:collapse;width:100%;min-width:900px;">
+              <thead><tr><th style="text-align:left;background:#f5f6f8;color:#647087;padding:clamp(0.7rem,2vw,0.9rem);font-size:clamp(0.65rem,1.7vw,0.72rem);text-transform:uppercase;letter-spacing:0.6px;white-space:nowrap;">Reference</th><th>Patient</th><th>Contact</th><th>Doctor</th><th>Date & Time</th><th>Symptoms</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="appointmentRows"></tbody>
+            </table>
+            <p id="emptyMessage" class="note hidden">No appointment records found.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden" style="position:fixed;bottom:1.25rem;right:1.25rem;left:1.25rem;max-width:22rem;margin-left:auto;background:var(--navy);color:#fff;padding:0.9rem 1.25rem;border-radius:10px;z-index:9999;box-shadow:var(--shadow);font-size:0.9rem;animation:slideIn 0.25s ease;pointer-events:none;"></div>
+
+  <script>
+    /* ===========================================
+       EMAIL CONFIGURATION - SK AGENCY
+       =========================================== */
+    const EMAILJS_PUBLIC_KEY = "YOUR_EMAILJS_PUBLIC_KEY";
+    const EMAILJS_SERVICE_ID = "YOUR_EMAILJS_SERVICE_ID";
+    const EMAILJS_TEMPLATE_ID = "YOUR_EMAILJS_TEMPLATE_ID";
+
+    const STORAGE_KEY = "carelux_appointments_v1";
+    let lastBooking = null;
+
+    function getAppointments() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch (e) { return []; }
+    }
+    function saveAppointments(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    function makeReference() { return "CL-" + Date.now().toString().slice(-8); }
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => toast.classList.add("hidden"), 3500);
+    }
+
+    function showDoctorLogin() {
+      document.getElementById("patientSite").classList.add("hidden");
+      document.getElementById("doctorPortal").classList.remove("hidden");
+      document.getElementById("doctorLogin").classList.remove("hidden");
+      document.getElementById("doctorDashboard").classList.add("hidden");
+    }
+    function backToPatient() {
+      document.getElementById("doctorPortal").classList.add("hidden");
+      document.getElementById("patientSite").classList.remove("hidden");
+    }
+    function backToHome() {
+      document.getElementById("successPage").classList.add("hidden");
+      document.getElementById("patientMain").classList.remove("hidden");
+      document.getElementById("patientSite").scrollIntoView({ behavior: "smooth" });
+    }
+    function logoutDoctor() {
+      document.getElementById("doctorDashboard").classList.add("hidden");
+      document.getElementById("doctorLogin").classList.remove("hidden");
+      document.getElementById("doctorCode").value = "";
+    }
+
+    function sendBookingEmail(booking) {
+      const configured = ![
+        EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID
+      ].some(x => x.startsWith("YOUR_"));
+      if (!configured || !window.emailjs) {
+        document.getElementById("successEmailText").textContent =
+          "Your appointment is saved. Email delivery is not configured yet. Please contact the clinic.";
+        return;
+      }
+      emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      const params = {
+        to_name: booking.name, to_email: booking.email, booking_id: booking.id,
+        doctor: booking.doctor, appointment_date: booking.date,
+        appointment_time: booking.time, phone: booking.phone
+      };
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params)
+        .then(() => {
+          document.getElementById("successEmailText").textContent =
+            "A confirmation email has been sent to " + booking.email + ". Please check your inbox or spam folder.";
+        })
+        .catch(error => {
+          console.error("Email sending error:", error);
+          document.getElementById("successEmailText").textContent =
+            "Your appointment is saved, but email delivery failed. Please contact the clinic.";
+        });
+    }
+
+    document.getElementById("appointmentDate").min = new Date().toISOString().split("T")[0];
+
+    document.getElementById("bookingForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const form = new FormData(this);
+      const booking = {
+        id: makeReference(), name: form.get("name").trim(), phone: form.get("phone").trim(),
+        email: form.get("email").trim(), age: form.get("age"), gender: form.get("gender"),
+        doctor: form.get("doctor"), date: form.get("date"), time: form.get("time"),
+        address: form.get("address").trim(), symptoms: form.get("symptoms").trim(),
+        status: "Pending", createdAt: new Date().toISOString()
+      };
+      if (new Date(booking.date + "T23:59:59") < new Date()) {
+        showToast("Please select a valid future date.");
+        return;
+      }
+      const records = getAppointments();
+      records.push(booking);
+      saveAppointments(records);
+      lastBooking = booking;
+      document.getElementById("bookingReference").textContent = booking.id;
+      document.getElementById("successEmailText").textContent = "Your booking has been saved. Preparing email confirmation...";
+      document.getElementById("patientMain").classList.add("hidden");
+      document.getElementById("successPage").classList.remove("hidden");
+      this.reset();
+      document.getElementById("appointmentDate").min = new Date().toISOString().split("T")[0];
+      sendBookingEmail(booking);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (document.getElementById("doctorCode").value === "54321") {
+        document.getElementById("doctorLogin").classList.add("hidden");
+        document.getElementById("doctorDashboard").classList.remove("hidden");
+        renderAppointments();
+      } else {
+        showToast("Incorrect doctor access code.");
+      }
+    });
+
+    function renderAppointments() {
+      const all = getAppointments();
+      const search = document.getElementById("searchAppointments").value.toLowerCase();
+      const filter = document.getElementById("statusFilter").value;
+      document.getElementById("totalCount").textContent = all.length;
+      document.getElementById("pendingCount").textContent = all.filter(x => x.status === "Pending").length;
+      document.getElementById("confirmedCount").textContent = all.filter(x => x.status === "Confirmed").length;
+      document.getElementById("completedCount").textContent = all.filter(x => x.status === "Completed").length;
+      const filtered = all.filter(x => {
+        const matches = [x.name, x.phone, x.email, x.id, x.doctor].join(" ").toLowerCase().includes(search);
+        return matches && (filter === "All" || x.status === filter);
+      }).reverse();
+      const tbody = document.getElementById("appointmentRows");
+      tbody.innerHTML = "";
+      document.getElementById("emptyMessage").classList.toggle("hidden", filtered.length > 0);
+      filtered.forEach(item => {
+        const tr = document.createElement("tr");
+        function cell(value) { const td = document.createElement("td"); td.textContent = value || "—"; return td; }
+        tr.appendChild(cell(item.id));
+        tr.appendChild(cell(item.name + " | " + item.age + " | " + item.gender));
+        tr.appendChild(cell(item.phone + " | " + item.email));
+        tr.appendChild(cell(item.doctor));
+        tr.appendChild(cell(item.date + " | " + item.time));
+        tr.appendChild(cell(item.symptoms));
+        const statusCell = cell("");
+        const badge = document.createElement("span");
+        badge.className = "status " + item.status;
+        badge.textContent = item.status;
+        statusCell.appendChild(badge);
+        tr.appendChild(statusCell);
+        const actionCell = document.createElement("td");
+        const select = document.createElement("select");
+        select.className = "action-select";
+        ["Pending", "Confirmed", "Completed", "Rejected"].forEach(status => {
+          const option = document.createElement("option");
+          option.value = status; option.textContent = status;
+          option.selected = status === item.status;
+          select.appendChild(option);
+        });
+        select.addEventListener("change", () => {
+          const records = getAppointments();
+          const index = records.findIndex(x => x.id === item.id);
+          if (index !== -1) {
+            records[index].status = select.value;
+            saveAppointments(records);
+            renderAppointments();
+            showToast("Appointment status updated.");
+          }
+        });
+        actionCell.appendChild(select);
+        tr.appendChild(actionCell);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCSV() {
+      const records = getAppointments();
+      if (!records.length) { showToast("There are no appointments to export."); return; }
+      const headers = ["Booking Reference","Patient Name","Phone","Email","Age","Gender","Doctor","Appointment Date","Appointment Time","Address","Symptoms","Status","Booking Created"];
+      const rows = records.map(x => [x.id,x.name,x.phone,x.email,x.age,x.gender,x.doctor,x.date,x.time,x.address,x.symptoms,x.status,x.createdAt]);
+      const escapeCSV = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+      const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(escapeCSV).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "CareLux-Patient-Appointments-" + new Date().toISOString().slice(0,10) + ".csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Your CSV report has been downloaded.");
+    }
+  </script>
+  <style>
+    @keyframes slideIn { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: translateY(0); } }
+    .status { display: inline-block; padding: 0.35rem 0.7rem; border-radius: 20px; font-size: clamp(0.6rem, 1.6vw, 0.7rem); font-weight: 800; background: #fff2d9; color: #966b16; white-space: nowrap; }
+    .status.Confirmed { background: #e1f4ec; color: #137451; }
+    .status.Completed { background: #e7edfb; color: #425d9a; }
+    .status.Rejected { background: #fbe8e8; color: #b43f48; }
+    .action-select { padding: 0.4rem 0.6rem; border: 1px solid #ddd; border-radius: 7px; font-size: clamp(0.7rem, 1.8vw, 0.78rem); background: #fff; max-width: 100%; }
+    .table-wrap::-webkit-scrollbar { height: 6px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #c8a96b80; border-radius: 10px; }
+    @media (max-width: 850px) {
+      .panel-head { flex-direction: column; align-items: stretch; }
+      .tools { flex-direction: column; align-items: stretch; }
+      .tools input, .tools select, .tools .btn { width: 100%; }
+      .portal-head { flex-direction: column; align-items: flex-start; }
+      .portal-head .btn { width: 100%; }
+      .dashboard { margin-block: 1.2rem; }
+    }
+    @media (max-width: 540px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 380px) { .stats { grid-template-columns: 1fr; } }
+  </style>
+</body>
+</html>
